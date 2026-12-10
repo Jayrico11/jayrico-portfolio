@@ -8,12 +8,13 @@ Static site: one `index.html`, no build step, no dependencies.
 3. Right-click `index.html` → **Open with Live Server**.
 
 Or from a terminal: `npx http-server -p 8080 -c-1` then open http://localhost:8080.
-(Use a server with HTTP Range support — `python -m http.server` has none, so the hero video can't scrub.)
+(Any static server works; the hero plays a frame sequence, not a video.)
 
 ## Structure
 ```
 index.html             page markup, styles, and scripts
 img/                   logo, profile photo, hero video + poster
+img/hero/              hero frames (001-120.webp) scrubbed by scroll; rebuild from hero.mp4 with the ffmpeg command in index.html
 portfolio/<platform>/  gallery screenshots
 logos/                 tool logos
 Jayrico_Orola_CV.pdf   resume

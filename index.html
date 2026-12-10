@@ -42,6 +42,12 @@ a{color:inherit;text-decoration:none}
 #flyer{position:fixed;left:0;top:0;width:90px;height:38px;margin:-19px 0 0 -45px;pointer-events:none;z-index:70;display:none;filter:drop-shadow(0 0 8px rgba(34,211,238,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.5));will-change:transform}
 #trail{position:fixed;inset:0;pointer-events:none;z-index:69;display:none}
 @media (hover:hover) and (pointer:fine){#flyer,#trail{display:block}}
+/* scroll rails: dashed tracks + glowing comets that travel down as you scroll down (JS sets --o and --y) */
+.rails{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.rails i{--c:var(--accent2);position:absolute;top:0;bottom:0;left:var(--x);width:1px;opacity:var(--a,.7);background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--c) 30%,transparent) 0 3px,transparent 3px 18px) 0 var(--o,0)/1px 18px}
+.rails i:nth-child(even){--c:var(--accent)}
+.rails i::after{content:"";position:absolute;top:0;left:-1px;width:3px;height:var(--h,180px);border-radius:2px;background:linear-gradient(transparent,var(--c));box-shadow:0 0 10px var(--c),0 0 22px var(--c);transform:translate3d(0,var(--y,-200px),0)}
+@media (max-width:900px){.rails .m{display:none}}
 #flyer .flame{transform-box:fill-box;transform-origin:right center;animation:flick .07s infinite alternate}
 #flyer .flame+.flame{animation-delay:.035s}
 @keyframes flick{to{transform:scaleX(.65);opacity:.8}}
@@ -98,10 +104,10 @@ header.scrolled nav::after{opacity:.8}
 .menu-btn{display:none}
 .progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent2);z-index:60;width:0}
 
-/* hero: video scrubbed by scroll */
-.hero{height:220vh;padding:0}
+/* hero: frame sequence scrubbed by scroll (canvas, no video seeking) */
+.hero{height:450vh;padding:0} /* scrub length: taller = slower video per scroll */
 .hero-stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;padding:96px 0 64px}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% center}
 .hero-stick::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 42%,transparent 72%),linear-gradient(0deg,var(--bg),transparent 30%)}
 .scan{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
 .hero-copy{position:relative;z-index:2;max-width:640px;will-change:transform,opacity}
@@ -234,6 +240,23 @@ h1{font-size:clamp(2.6rem,6.2vw,4.9rem);line-height:1.02;letter-spacing:-.035em;
 .shot div.t{padding:16px 18px}
 .shot h3{font-size:1rem;margin-bottom:4px}
 .shot p{font-size:.86rem;color:var(--muted)}
+
+/* fly: cards zoom in from depth as they scroll in, a scan line sweeps them, then they glide past the viewer on the way out.
+   Native scroll-driven animation; browsers without it keep the plain fade-up. Uses scale/translate (not transform) so hover still stacks. */
+@keyframes fly{
+  0%{opacity:0;scale:.8;translate:0 80px;filter:blur(4px) brightness(.5)}
+  32%,72%{opacity:1;scale:1;translate:0 0;filter:none}
+  100%{opacity:.4;scale:1.05;translate:0 -24px}
+}
+@keyframes scan{0%{background-position:0 110%}34%,100%{background-position:0 -10%}}
+@supports (animation-timeline:view()){
+  .card.rv:not(.job),.shot{
+    background-image:linear-gradient(transparent 47%,color-mix(in srgb,var(--accent2) 28%,transparent) 50%,transparent 53%);
+    background-repeat:no-repeat;background-size:100% 200%;
+    animation:fly linear both,scan linear both;animation-timeline:view();animation-range:cover 0% cover 100%;
+  }
+  .card.rv:not(.job):hover,.shot:hover{box-shadow:0 30px 70px -24px var(--glow),0 0 0 1px color-mix(in srgb,var(--accent2) 35%,transparent)}
+}
 dialog{margin:auto;border:0;background:transparent;max-width:min(1200px,94vw);max-height:94vh;color:var(--text)}
 dialog::backdrop{background:rgba(3,4,8,.9);backdrop-filter:blur(8px)}
 dialog img{max-height:78vh;width:auto;margin:auto;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
@@ -303,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .svc,.gal,.bento,.engage{grid-template-columns:1fr 1fr}
   .bento>*,.bento>:nth-child(-n+2){grid-column:auto}
   .steps,.stats{grid-template-columns:1fr 1fr}
-  .hero video{object-position:70% center;opacity:.5}
+  .hero canvas{object-position:70% center;opacity:.5}
   .hero-stick::after{background:linear-gradient(0deg,var(--bg),transparent 50%)}
 }
 @media (max-width:600px){
@@ -320,6 +343,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   #flyer,#trail{display:none!important}
+  .rails i::after{display:none}
 }
 </style>
 </head>
@@ -327,6 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <div class="bg" aria-hidden="true"></div>
 <div class="cglow" id="cglow" aria-hidden="true"></div>
 <canvas id="trail" aria-hidden="true"></canvas>
+<div class="rails" id="rails" aria-hidden="true"><i style="--x:2.5%;--k:1.1"></i><i style="--x:5%;--k:.7;--h:120px;--a:.5"></i><i style="--x:8%;--k:1.5;--h:240px"></i><i class="m" style="--x:30%;--k:.5;--h:140px;--a:.3"></i><i class="m" style="--x:70%;--k:.8;--h:160px;--a:.3"></i><i style="--x:92%;--k:1.3;--h:220px"></i><i style="--x:95%;--k:.6;--h:120px;--a:.5"></i><i style="--x:97.5%;--k:1"></i></div>
 <div id="flyer" aria-hidden="true">
   <svg viewBox="0 0 120 50" width="90" height="38">
     <defs>
@@ -382,7 +407,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <main id="top">
 <section class="hero" id="hero">
   <div class="hero-stick">
-    <video id="heroVid" src="img/hero.mp4" poster="img/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+    <canvas id="heroCv" width="1280" height="720" aria-hidden="true"></canvas>
     <div class="scan" aria-hidden="true"></div>
     <div class="wrap" style="width:100%">
       <div class="hero-copy">
@@ -696,7 +721,7 @@ const tools = [
   ['Figma','Design','figma.com'],['Canva','Design','canva.com'],['Photoshop','Design','adobe.com'],['Premiere Pro','Video Editing','adobe.com'],
   ['HTML','Development','developer.mozilla.org'],['Bootstrap','Development','getbootstrap.com'],['Visual Studio','Development','visualstudio.microsoft.com'],['Dev-C++','Development','sourceforge.net'],['Supabase','Development','supabase.com'],
   ['Render','Hosting','render.com'],['Hostinger','Hosting','hostinger.com'],['Kajabi','Marketing','kajabi.com'],['Airtable','Database','airtable.com'],
-  ['ElevenLabs','AI & Voice','elevenlabs.io'],['Vapi','AI & Voice','vapi.ai'],['Power BI','Analytics','powerbi.microsoft.com'],['SharePoint','Collaboration','sharepoint.com'],
+  ['ElevenLabs','AI & Voice','elevenlabs.io'],['Vapi','AI & Voice','vapi.ai'],['HeyGen','AI Video','heygen.com'],['Google Flow','AI Video','labs.google'],['Power BI','Analytics','powerbi.microsoft.com'],['SharePoint','Collaboration','sharepoint.com'],
   ['Claude','AI','claude.ai'],['Manus','AI','manus.im'],['Open Claw','AI','openclaw.com'],['Lovable','AI Development','lovable.dev'],['Base44','AI Development','base44.com'],['Playwright','Testing & Automation','playwright.dev'],
 ];
 
@@ -816,8 +841,19 @@ document.addEventListener('pointermove', e => {
   c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px');
 }, {passive:true});
 
-// scroll: header, progress, active link, to-top, mobile CTA, hero video scrub
-const vid = $('#heroVid'), hero = $('#hero');
+// scroll: header, progress, active link, to-top, mobile CTA, hero frame scrub
+// Frames: img/hero/001-120.webp, extracted from img/hero.mp4 with
+//   ffmpeg -i img/hero.mp4 -vf "fps=12,scale=1280:-2" -c:v libwebp -quality 72 img/hero/%03d.webp
+// Drawing decoded images to a canvas is smooth everywhere; seeking a <video> stutters (Safari, Firefox, mobile).
+const hero = $('#hero'), hcv = $('#heroCv'), hctx = hcv.getContext('2d'), FRAMES = 120;
+const frames = Array.from({length: FRAMES}, (_, i) => { const im = new Image(); im.src = `img/hero/${String(i + 1).padStart(3, '0')}.webp`; return im; });
+let shown = -1;
+function drawFrame(p){
+  const i = Math.round(p * (FRAMES - 1)), im = frames[i];
+  if (i === shown || !im.complete || !im.naturalWidth) return; // not loaded yet: keep the last frame
+  hctx.drawImage(im, 0, 0, hcv.width, hcv.height); shown = i;
+}
+frames[0].onload = () => drawFrame(0);
 const navLinks = [...document.querySelectorAll('.links a')];
 let target = 0;
 // nav pill slides to the hovered link, then back to the active section's link
@@ -845,16 +881,24 @@ function onScroll(){
 addEventListener('scroll', onScroll, {passive:true});
 onScroll();
 // Eased follow: progress glides toward the scroll position (DAMP = higher is snappier, lower is more delay).
-// Seeks are skipped while one is in flight so the decoder never queues up and stutters.
-const DAMP = 3.5, heroCopy = $('.hero-copy');
+const DAMP = 1.6, heroCopy = $('.hero-copy');
+// rails: each comet moves k px per px scrolled (parallax) and wraps; sy trails scrollY a little for a glide
+const rails = [...document.querySelectorAll('#rails i')].map(el => ({el, k: +el.style.getPropertyValue('--k'), h: parseFloat(getComputedStyle(el).getPropertyValue('--h')) || 180}));
+let sy = scrollY;
 let eased = target, last = performance.now();
 if (!reduce) requestAnimationFrame(function loop(t){
   const dt = Math.min((t - last) / 1000, .1); last = t;
   eased += (target - eased) * (1 - Math.exp(-dt * DAMP));
   if (Math.abs(target - eased) < 1e-4) eased = target;
-  if (vid.duration && !vid.seeking && Math.abs(vid.currentTime - eased * vid.duration) > 1/48) vid.currentTime = eased * vid.duration;
+  drawFrame(eased);
   heroCopy.style.transform = `translate3d(0,${-eased * 90}px,0)`;
   heroCopy.style.opacity = Math.max(0, 1 - eased * 1.4);
+  sy += (scrollY - sy) * (1 - Math.exp(-dt * 6));
+  for (const r of rails) {
+    const span = innerHeight + r.h, d = sy * r.k;
+    r.el.style.setProperty('--o', (d * .5 % 18) + 'px');
+    r.el.style.setProperty('--y', ((d % span + span) % span - r.h) + 'px');
+  }
   requestAnimationFrame(loop);
 });
 
