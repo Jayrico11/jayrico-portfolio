@@ -248,6 +248,7 @@ h1{font-size:clamp(2.6rem,6.2vw,4.9rem);line-height:1.02;letter-spacing:-.035em;
   32%,72%{opacity:1;scale:1;translate:0 0;filter:none}
   100%{opacity:.4;scale:1.05;translate:0 -24px}
 }
+@keyframes swipe{0%,100%{opacity:.45;scale:.88}35%,65%{opacity:1;scale:1}}
 @keyframes scan{0%{background-position:0 110%}34%,100%{background-position:0 -10%}}
 @supports (animation-timeline:view()){
   .card.rv:not(.job),.shot{
@@ -331,9 +332,21 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 }
 @media (max-width:600px){
   section{padding:84px 0}
-  .svc,.gal,.steps,.bento,.engage{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  /* card rows become swipe carousels: next card peeks in, cards snap, page gets far shorter */
+  .svc,.gal,.bento,.engage{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;gap:14px;margin-inline:-16px;padding:6px 16px 20px;scroll-padding-inline:16px;scrollbar-width:none}
+  .svc::-webkit-scrollbar,.gal::-webkit-scrollbar,.bento::-webkit-scrollbar,.engage::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+  .svc>*,.gal>*,.bento>*,.engage>*{flex:0 0 84%;scroll-snap-align:start}
+  /* in a carousel the fly zoom follows the swipe instead of the page scroll */
+  @supports (animation-timeline:view()){#svc>*,#gal>*,#apps-grid>*,#engage>*{animation-name:swipe,scan;animation-timeline:view(inline)}}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px;scrollbar-width:none}
+  .tab{flex:none}
+  .card .more{padding:12px 0;margin-top:4px}
+  .rails i:not(:first-child):not(:last-child){display:none}
+  .rails i:first-child{left:4px}
+  .rails i:last-child{left:auto;right:4px}
   form .row{grid-template-columns:1fr}
-  .hero{height:100vh}
+  .hero{height:240vh}
   .to-top{display:none}
   .mcta{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:10px;transform:translateY(150%);transition:transform .35s}
   .mcta.show{transform:none}
